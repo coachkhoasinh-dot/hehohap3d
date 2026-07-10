@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <title>Mô Phỏng 3D Hệ Hô Hấp</title>
+    <meta charset="utf-8">
+    <meta name="description" content="<model-viewer> template with accordion notes">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link type="text/css" href="./styles.css" rel="stylesheet"/>
+    <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+    <script nomodule src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer-legacy.js"></script>
+    
+    <style>
+        /* Thêm cấu trúc chia đôi màn hình (Giao diện 2D bên phải) */
+        :root {
+            --primary-color: #2e5b70;
+            --accent-color: #4a6b82;
+            --text-color: #333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background-color: #f4f7f8;
+        }
+
+        /* Khung chứa chính chia làm 2 bên */
+        .main-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Bên trái: Chứa mô hình 3D của bạn */
+        .viewer-section {
+            flex: 1.2;
+            position: relative;
+            height: 100%;
+            background-color: #ffffff;
+        }
+
+        /* Ghi đè lại kích thước model-viewer để tràn viền khung bên trái */
+        model-viewer {
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+        }
+
+        /* Bên phải: Bảng ghi chú đóng mở */
+        .notes-section {
+            flex: 0.8;
+            background-color: #ffffff;
+            border-left: 1px solid #e0e0e0;
+            overflow-y: auto;
+            padding: 25px 20px;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.03);
+            z-index: 10;
+        }
+
+        .notes-section h2 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #eef2f4;
+            padding-bottom: 10px;
+        }
+
+        /* Cấu trúc Accordion */
+        .accordion-item {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            background-color: #f8fafc;
+            color: var(--text-color);
+            cursor: pointer;
+            padding: 15px;
+            width: 100%;
+            text-align: left;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .accordion-header:hover, .accordion-header.active {
+            background-color: #edf2f7;
+            color: var(--primary-color);
+        }
+
+        .accordion-header::after {
+            content: '\276F';
+            font-size: 11px;
+            transition: transform 0.3s;
+        }
+
+        .accordion-header.active::after {
+            transform: rotate(90deg);
+        }
+
+        .accordion-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: #fff;
+        }
+
+        .panel-content {
+            padding: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+            border-top: 1px solid #f1f5f9;
+            color: #4a5568;
+        }
+
+        .sub-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-top: 10px;
+            margin-bottom: 4px;
+        }
+        
+        .sub-title:first-child {
+            margin-top: 0;
+        }
+
+        /* Nút bật/tắt hiệu ứng hô hấp */
+        #breathing-toggle {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 20;
+            background-color: #2e5b70;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            transition: background-color 0.2s;
+        }
+
+        #breathing-toggle:hover {
+            background-color: #24475a;
+        }
+
+        #breathing-toggle.active {
+            background-color: #c0392b;
+        }
+    </style>
+  </head>
+  <body>
+    
+    <div class="main-container">
+        
+        <div class="viewer-section">
+            <button id="breathing-toggle">▶ Bật hiệu ứng hô hấp</button>
+            <model-viewer src="sistema_respiratorio_VN_giam_do_hoa.glb" 
+                          ar ar-modes="webxr scene-viewer quick-look" 
+                          camera-controls 
+                          tone-mapping="neutral" 
+                          poster="poster.webp" 
+                          shadow-intensity="1" 
+                          min-camera-orbit="-180deg 0deg auto" 
+                          max-camera-orbit="180deg 180deg auto">
+              
+                <button class="Hotspot" slot="hotspot-1" data-position="0.025675218805251185m -0.019905080212427793m 0.025090813039003557m" data-normal="0.24079145556205644m 0.5131578260842202m 0.8238255400610153m" data-visibility-attribute="visible">
+                    <div class="HotspotAnnotation">Phổi</div>
+                </button>
+                
+                <button class="Hotspot" slot="hotspot-2" data-position="-0.03185877155794942m -0.05174827281987015m 0.020749578708225712m" data-normal="-0.3157499509499053m 0.07458163510983644m 0.9459067333408067m" data-visibility-attribute="visible">
+                    <div class="HotspotAnnotation">Cơ Hoành</div>
+                </button>
+                
+                <button class="Hotspot" slot="hotspot-4" data-position="-0.0008682272016812286m 0.045594355008753834m 0.0015177029961224112m" data-normal="-0.10756352760023313m -0.28884937147013556m 0.9513128445109431m" data-visibility-attribute="visible">
+                    <div class="HotspotAnnotation">Khí quản</div>
+                </button>
+                
+                <button class="Hotspot" slot="hotspot-6" data-position="-0.01199650147511911m 0.012992955472112627m -0.00771476280142358m" data-normal="0.1196060025536527m -0.29358909362864927m 0.9484196583029286m" data-visibility-attribute="visible">
+                    <div class="HotspotAnnotation">Phế quản</div>
+                </button>
+
+                <button class="Hotspot" slot="hotspot-7" data-position="0.0009753382124741968m 0.06327000521607518m 0.007406922187405925m" data-normal="0.10885416121803182m -0.16569165080099751m 0.9801515436096395m" data-visibility-attribute="visible">
+                    <div class="HotspotAnnotation">Thanh quản</div>
+                </button>
+
+                <div class="progress-bar aria-hidden='true'" slot="progress-bar">
+                    <div class="update-bar"></div>
+                </div>
+                <button slot="ar-button" id="ar-button">
+                    Xem trong không gian thực tế (AR)
+                </button>
+                <div id="ar-prompt">
+                    <img src="ar_hand_prompt.png">
+                </div>
+            </model-viewer>
+        </div>
+
+        <div class="notes-section">
+            <h2>Thông Tin Chi Tiết Cơ Quan</h2>
+            
+            <div class="accordion-item">
+                <button class="accordion-header">1. Thanh quản (Larynx)</button>
+                <div class="accordion-panel">
+                    <div class="panel-content">
+                        <div class="sub-title">📍 Ý nghĩa giải phẫu:</div>
+                        <p>Thanh quản là phần phình ra nằm ở đỉnh của ống dẫn khí, cấu tạo từ các sụn liên kết (như sụn giáp, sụn nhẫn, sụn phễu). Nó đóng vai trò là "ngã tư" bảo vệ và là bộ phận phát âm của cơ thể.</p>
+                        <div class="sub-title">⚡ Vai trò sinh lý:</div>
+                        <p>• <b>Phát âm:</b> Chứa các dây thanh âm. Khi luồng khí từ phổi đẩy lên làm rung động các dây này, âm thanh sẽ phát ra, giúp con người giao tiếp.</p>
+                        <p>• <b>Van bảo vệ:</b> Sụn nắp thanh quản tự động đóng kín đường hô hấp khi ta nuốt thức ăn hoặc nước uống, ngăn không cho dị vật rơi vào phổi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">2. Khí quản (Trachea)</button>
+                <div class="accordion-panel">
+                    <div class="panel-content">
+                        <div class="sub-title">📍 Ý nghĩa giải phẫu:</div>
+                        <p>Là một ống dẫn khí dài khoảng 10 - 12 cm, đường kính khoảng 2 cm, nối liền từ dưới thanh quản xuống lồng ngực. Khí quản được cấu tạo bởi 16 - 20 vòng sụn hình chữ U khuyết phía sau, xếp chồng lên nhau.</p>
+                        <div class="sub-title">⚡ Vai trò sinh lý:</div>
+                        <p>• <b>Đảm bảo đường thở mở:</b> Nhờ các vòng sụn cứng cáp, khí quản không bao giờ bị xẹp xuống dưới áp suất âm khi hít thở, giúp luồng khí lưu thông liên tục.</p>
+                        <p>• <b>Hệ thống tự làm sạch:</b> Lòng trong được lót bằng lớp tế bào có lông chuyển và tuyến chất nhầy để giữ bụi bẩn, vi khuẩn và đẩy chúng ra ngoài họng.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">3. Phế quản (Bronchi)</button>
+                <div class="accordion-panel">
+                    <div class="panel-content">
+                        <div class="sub-title">📍 Ý nghĩa giải phẫu:</div>
+                        <p>Ở vùng ngực, khí quản chia đôi thành hai nhánh lớn gọi là Phế quản chính trái và phải đi vào hai lá phổi. Chúng tiếp tục phân nhánh nhỏ dần tạo thành Cây phế quản.</p>
+                        <div class="sub-title">⚡ Vai trò sinh lý:</div>
+                        <p>• <b>Điều hòa lưu lượng khí:</b> Dẫn khí phân phối đều đến tận các phế nang. Các tiểu phế quản có lớp cơ trơn có thể co thắt hoặc giãn ra tùy theo nhu cầu hoạt động của cơ thể.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">4. Phổi (Lungs)</button>
+                <div class="accordion-panel">
+                    <div class="panel-content">
+                        <div class="sub-title">📍 Ý nghĩa giải phẫu:</div>
+                        <p>Là cơ quan lớn nhất của hệ hô hấp, nằm gọn trong khoang ngực, có kết cấu xốp đàn hồi cực kỳ đặc biệt, bao bọc lấy tim và cây phế quản.</p>
+                        <div class="sub-title">⚡ Vai trò sinh lý:</div>
+                        <p>• <b>Trao đổi khí (Hô hấp ngoài):</b> Chứa hàng trăm triệu phế nang – nơi máu giải phóng khí CO₂ và hấp thụ khí O₂ tiếp tục đi nuôi cơ thể, quyết định sự sống của từng tế bào.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">5. Cơ hoành (Diaphragm)</button>
+                <div class="accordion-panel">
+                    <div class="panel-content">
+                        <div class="sub-title">📍 Ý nghĩa giải phẫu:</div>
+                        <p>Là một tấm cơ phẳng, hình vòm cong, ngăn cách hoàn toàn khoang ngực (chứa tim, phổi) với khoang bụng (chứa dạ dày, gan, ruột).</p>
+                        <div class="sub-title">⚡ Vai trò sinh lý:</div>
+                        <p>• <b>Động lực chính của nhịp thở:</b> Khi co, vòm cơ hạ xuống hút không khí vào (hít vào). Khi giãn, vòm cơ nâng lên ép không khí ra ngoài (thở ra). Chiếm tới 70% - 80% lực thở khi nghỉ ngơi.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="text/javascript" src="./script.js"></script>
+    
+    <script>
+        // ===== HIỆU ỨNG HÔ HẤP (phồng/xẹp phổi + di chuyển cơ hoành) =====
+        // Model .glb này KHÔNG có animation dựng sẵn, nên ta truy cập thẳng vào
+        // scene-graph nội bộ (three.js) của <model-viewer> để tìm đúng mesh theo tên
+        // và tự tay chỉnh scale/position mỗi khung hình (giống hiệu ứng "thở").
+        // Đây là API không chính thức của model-viewer nên đã ghim version 3.5.0
+        // để tránh bị vỡ khi thư viện cập nhật.
+        const modelViewer = document.querySelector('model-viewer');
+        const toggleBtn = document.getElementById('breathing-toggle');
+
+        // Tên các node cần điều khiển (lấy từ chính file .glb)
+        const LUNG_NAMES = ['Phoi_trai_39', 'Phoi_phai_19'];
+        const DIAPHRAGM_NAME = 'Co_hoanh_37';
+
+        let breathingOn = false;
+        let rafId = null;
+        let startTime = null;
+        let lungObjects = [];
+        let diaphragmObject = null;
+        let sceneReady = false;
+
+        function findObjectByName(root, name) {
+            let found = null;
+            root.traverse((obj) => {
+                if (!found && obj.name === name) found = obj;
+            });
+            return found;
+        }
+
+        function initSceneRefs() {
+            if (sceneReady) return true;
+            try {
+                const symbols = Object.getOwnPropertySymbols(modelViewer);
+                const sceneSymbol = symbols.find((s) => s.toString() === 'Symbol(scene)');
+                const scene = modelViewer[sceneSymbol];
+                if (!scene) return false;
+
+                lungObjects = LUNG_NAMES
+                    .map((n) => findObjectByName(scene, n))
+                    .filter(Boolean);
+                diaphragmObject = findObjectByName(scene, DIAPHRAGM_NAME);
+
+                if (lungObjects.length > 0 && diaphragmObject) {
+                    // Lưu lại trạng thái gốc để có thể phục hồi khi tắt hiệu ứng
+                    lungObjects.forEach((o) => {
+                        o.userData.__baseScale = o.scale.clone();
+                    });
+                    diaphragmObject.userData.__baseY = diaphragmObject.position.y;
+                    sceneReady = true;
+                    return true;
+                }
+                return false;
+            } catch (e) {
+                console.warn('Không truy cập được scene-graph nội bộ:', e);
+                return false;
+            }
+        }
+
+        function animateBreathing(timestamp) {
+            if (!breathingOn) return;
+            if (!startTime) startTime = timestamp;
+            const elapsed = (timestamp - startTime) / 1000; // giây
+            const cycle = 3.2; // giây cho 1 nhịp thở (hít + thở ra)
+            const phase = (elapsed % cycle) / cycle; // 0 -> 1
+            const wave = Math.sin(phase * Math.PI * 2); // -1 -> 1
+
+            // Phổi: phồng to nhẹ ~2.5% khi hít vào, xẹp lại khi thở ra
+            const lungScaleFactor = 1 + wave * 0.025;
+            lungObjects.forEach((o) => {
+                const base = o.userData.__baseScale;
+                o.scale.set(base.x * lungScaleFactor, base.y * lungScaleFactor, base.z * lungScaleFactor);
+            });
+
+            // Cơ hoành: hạ xuống khi hít vào, nâng lên khi thở ra (biên độ rất nhỏ, đơn vị mét)
+            const diaphragmShift = -wave * 0.0015;
+            diaphragmObject.position.y = diaphragmObject.userData.__baseY + diaphragmShift;
+
+            modelViewer.requestUpdate?.();
+            rafId = requestAnimationFrame(animateBreathing);
+        }
+
+        function startBreathing() {
+            const ok = initSceneRefs();
+            if (!ok) {
+                // Không tìm được node cụ thể (ví dụ model đổi tên) -> fallback:
+                // phồng/xẹp toàn bộ khối model bằng CSS transform.
+                modelViewer.style.transition = 'none';
+                modelViewer.classList.add('breathing-fallback');
+                startTime = null;
+                rafId = requestAnimationFrame(fallbackPulse);
+                return;
+            }
+            startTime = null;
+            rafId = requestAnimationFrame(animateBreathing);
+        }
+
+        function fallbackPulse(timestamp) {
+            if (!breathingOn) return;
+            if (!startTime) startTime = timestamp;
+            const elapsed = (timestamp - startTime) / 1000;
+            const cycle = 3.2;
+            const phase = (elapsed % cycle) / cycle;
+            const wave = Math.sin(phase * Math.PI * 2);
+            const scale = 1 + wave * 0.012;
+            modelViewer.style.transform = `scale(${scale})`;
+            rafId = requestAnimationFrame(fallbackPulse);
+        }
+
+        function stopBreathing() {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = null;
+            startTime = null;
+            modelViewer.style.transform = '';
+            modelViewer.classList.remove('breathing-fallback');
+            if (sceneReady) {
+                lungObjects.forEach((o) => {
+                    const base = o.userData.__baseScale;
+                    o.scale.copy(base);
+                });
+                diaphragmObject.position.y = diaphragmObject.userData.__baseY;
+                modelViewer.requestUpdate?.();
+            }
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            breathingOn = !breathingOn;
+            if (breathingOn) {
+                toggleBtn.textContent = '⏸ Tắt hiệu ứng hô hấp';
+                toggleBtn.classList.add('active');
+                startBreathing();
+            } else {
+                toggleBtn.textContent = '▶ Bật hiệu ứng hô hấp';
+                toggleBtn.classList.remove('active');
+                stopBreathing();
+            }
+        });
+
+        // Tự động chạy hiệu ứng hô hấp ngay khi model tải xong, không cần bấm nút
+        modelViewer.addEventListener('load', () => {
+            if (breathingOn) return; // tránh chạy 2 lần nếu 'load' bắn nhiều lần
+            breathingOn = true;
+            toggleBtn.textContent = '⏸ Tắt hiệu ứng hô hấp';
+            toggleBtn.classList.add('active');
+            startBreathing();
+        });
+
+        // Logic điều khiển đóng/mở Accordion mượt mà bằng Javascript
+        const accHeaders = document.querySelectorAll(".accordion-header");
+        
+        accHeaders.forEach(header => {
+            header.addEventListener("click", function() {
+                this.classList.toggle("active");
+                const panel = this.nextElementSibling;
+                
+                if (panel.style.maxHeight) {
+                    panel.style.maxHeight = null;
+                } else {
+                    panel.style.maxHeight = panel.scrollHeight + "px";
+                }
+            });
+        });
+    </script>
+  </body>
+</html>
